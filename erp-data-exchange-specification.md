@@ -28,6 +28,7 @@ This document specifies the Allthings ERP Data Exchange format.
     1.  [Country Type](#country-type)
     1.  [Date Type](#date-type)
     1.  [Import Type Enumerable Type](#import-type)
+    1.  [Permissions Type](#permissions-type)
     1.  [Phone Number Type](#phone-number-type)
     1.  [Resource Enumerable Type](#resource-type)
     1.  [String Type](#string-type)
@@ -313,15 +314,16 @@ insert,07955b8c-41ac-4a47-9157-3c6fb8450ef4,9b86a4d7-ab95-4b65-a553-24fac1c60627
 
 The `agentPermissions.csv` file describes the agents permissions on a certain resource via predefined agentTypes
 
-| Field               | Type                            | Description                                                                                    |
-| ------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **importType**      | [Import Type](#import-type)     | One of:<br/>`insert`, or `delete`                                                              |
-| **resourceType**    | [Resource Type](#resource-type) | The type of the resource being referenced by the resourceId (e.g. `property`)                  |
-| **resourceId**      | [UUID](#uuid-type)              | The foreign UUID of the resource that the agent belongs to [resource](#resource-type).csv `id` |
-| **agentId**         | [UUID](#uuid-type)              | The foreign UUID of the agent that is responsible for the channel path (_agents.csv_ `id`)     |
-| **agentType**       | [Agent Type](#agent-type)       | Defines the type of an agent                                                                   |
-| **\*validFromDate** | [DateTime](#datetime-type)      | Start date of the validity of the relation (if provided **validToDate** is required as well)   |
-| **\*validToDate**   | [DateTime](#datetime-type)      | End date of the validity of the relation (if provided **validFromDate** is required as well)   |
+| Field               | Type                             | Description                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **importType**      | [Import Type](#import-type)      | One of:<br/>`insert`, or `delete`                                                                                                                                                                                                                                                                                                                                                                              |
+| **resourceType**    | [Resource Type](#resource-type)  | The type of the resource being referenced by the resourceId (e.g. `property`)                                                                                                                                                                                                                                                                                                                                  |
+| **resourceId**      | [UUID](#uuid-type)               | The foreign UUID of the resource that the agent belongs to [resource](#resource-type).csv `id`                                                                                                                                                                                                                                                                                                                 |
+| **agentId**         | [UUID](#uuid-type)               | The foreign UUID of the agent that is responsible for the channel path (_agents.csv_ `id`)                                                                                                                                                                                                                                                                                                                     |
+| **agentType**       | [Agent Type](#agent-type)        | Defines the type of an agent                                                                                                                                                                                                                                                                                                                                                                                   |
+| **\*validFromDate** | [DateTime](#datetime-type)       | Start date of the validity of the relation (if provided **validToDate** is required as well)                                                                                                                                                                                                                                                                                                                   |
+| **\*validToDate**   | [DateTime](#datetime-type)       | End date of the validity of the relation (if provided **validFromDate** is required as well)                                                                                                                                                                                                                                                                                                                   |
+| **\*permissions**   | [Permissions](#permissions-type) | The permissions the agent gets on the resource. A nonempty value replaces the Import Job's permission list (**agentPermissions** of the [manifest.json](#manifestjson)) for this row: with `pinboardAgent` in the manifest and `documentAdmin` in the row, the agent gets `documentAdmin` only. If empty or omitted, the Import Job's list applies. Permissions the agent already has on the resource are kept |
 
 #### Example
 
@@ -329,6 +331,14 @@ The `agentPermissions.csv` file describes the agents permissions on a certain re
 importType,resourceType,resourceId,agentId,agentType,validFromDate,validToDate
 insert,property,07955b8c-41ac-4a47-9157-3c6fb8450ef4,ab463b8b-a76c-4f6a-a726-75ab5730b69b,agent,2019-01-01T00:00:00Z,2019-03-01T00:00:00Z
 insert,group,07955b8c-41ac-4a47-9157-3c6fb8450ef9,cb463b8b-a76c-4f6a-a726-75ab5730b69b,externalAgent,2019-01-01T00:00:00Z,2019-03-01T00:00:00Z
+```
+
+With permissions per row:
+
+```csv
+importType,resourceType,resourceId,agentId,agentType,permissions
+insert,property,07955b8c-41ac-4a47-9157-3c6fb8450ef4,ab463b8b-a76c-4f6a-a726-75ab5730b69b,agent,tenantManager|documentAdmin
+insert,property,9b86a4d7-ab95-4b65-a553-24fac1c60627,ab463b8b-a76c-4f6a-a726-75ab5730b69b,agent,
 ```
 
 ### serviceProviders.csv
@@ -464,7 +474,7 @@ These options are all optional and outlined here:
 
 | Field                         | Type                                                                                          | Description                                                                                                                                                       | Default                                                  |
 | ----------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| **agentPermissions**          | Array of Strings                                                                              | List of permissions to be set for agent imported in the Property Teams file E.g. to set permissions for pinboard and documents ['pinboardAdmin', 'documentAdmin'] | ['tenantManager', 'pinboardAgent', 'serviceCenterAgent'] |
+| **agentPermissions**          | Array of Strings                                                                              | List of permissions to be set for agent imported in the Property Teams file E.g. to set permissions for pinboard and documents ['pinboardAgent', 'documentAdmin'] | ['tenantManager', 'pinboardAgent', 'serviceCenterAgent'] |
 | **autoImport**                | boolean                                                                                       | Controls whether to automatically import, or to send confirmation email first                                                                                     | true                                                     |
 | **locale**                    | ISO-639 Language Codes and ISO-3166 Country Codes                                             | Default locale. E.g. locale for new agents. `en_US`, `de_DE`                                                                                                      | en_US                                                    |
 | **receiveAdminNotifications** | boolean                                                                                       | Receives Notification-Mails for Tickets with no Assignee.                                                                                                         | true                                                     |
@@ -586,6 +596,7 @@ In other words, a single invalid field will terminate the entire import process 
 | **Date**<a name="date-type" />                                | [ISO 8601 Calendar Date](https://en.wikipedia.org/wiki/ISO_8601#Calendar_dates) (`yyyy-mm-dd`)                                  | `2001-05-11`, `2018-03-06`, `2063-04-05`                                                                               |
 | **DateTime**<a name="datetime-type" />                        | [ISO 8601 Combined date and time representation](https://en.wikipedia.org/wiki/ISO_8601#Combined_date_and_time_representations) | `2015-01-17T18:23:02+06:45`, `2015-01-17T18:23:02Z`                                                                    |
 | **Import Type**<a name="import-type" /><a name="date-type" /> | One of:<br/>`insert`, `update`, `delete`                                                                                        | `insert`                                                                                                               |
+| **Permissions**<a name="permissions-type" />                  | Permission names as used in **agentPermissions** of the [manifest.json](#manifestjson), separated by `\|`                       | `tenantManager\|documentAdmin`                                                                                         |
 | **Phone Number**<a name="phone-number-type" />                | plus symbol `+` followed by only numbers (5-20 characters), no formatting                                                       | `+4134567890`                                                                                                          |
 | **Postal Code**<a name="postalcode-type" />                   | Only numbers and hyphens                                                                                                        | `123-4567`, `3457`, `93012`                                                                                            |
 | **Resource**<a name="resource-type" />                        | One of:<br/>`property`, `group`, `unit`, `utilisationPeriod`                                                                    | `group`                                                                                                                |
